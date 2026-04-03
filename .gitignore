@@ -1,2 +1,18 @@
 .DS_Store
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Experiment outputs and checkpoints
+results/
+src/results/
+
+# Logs and runtime artifacts
+log/
+*.log
+*.pid
+
+# Jupyter
+.ipynb_checkpoints/
 .idea

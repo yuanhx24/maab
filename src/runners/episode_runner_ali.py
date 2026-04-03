@@ -53,6 +53,8 @@ class EpisodeRunnerAli:
         self.t = 0
 
     def run(self, test_mode=False):
+        import logging
+        logging.info(f"🏃 Runner.run() STARTED - test_mode={test_mode}, t_env={self.t_env}")
         self.reset(test_mode)
 
         terminated = False
@@ -138,6 +140,7 @@ class EpisodeRunnerAli:
 
         if test_mode and (len(self.test_returns) == self.args.test_nepisode):
             self._log(cur_returns, cur_stats, log_prefix)
+            self._log_test_details(cur_returns, cur_stats)
         elif self.t_env - self.log_train_stats_t >= self.args.runner_log_interval:
             self._log(cur_returns, cur_stats, log_prefix)
             if hasattr(self.mac.action_selector, "epsilon"):
@@ -167,6 +170,8 @@ class EpisodeRunnerAli:
                                              self.batch["reward"][0, t][-self.args.n_agents:][i], t)
             self.log_action_stats_t = self.t_env
 
+        import logging
+        logging.info(f"✅ Runner.run() COMPLETED - t_env now={self.t_env}, batch returned")
         return self.batch
 
     def build_rewards(self, actions, action_v, rewards_env):
@@ -224,3 +229,67 @@ class EpisodeRunnerAli:
                     for i in range(self.args.env_args["n_agents"]):
                         self.logger.log_stat(prefix + k + "_mean", v[i] / stats["n_episodes"], self.t_env)
         stats.clear()
+
+    def _log_test_details(self, returns, stats):
+        """Print detailed test statistics to console, especially budget usage"""
+        import logging
+        logger = logging.getLogger()
+        
+        logger.info("="*80)
+        logger.info("🎯 TEST RESULTS SUMMARY")
+        logger.info("="*80)
+        
+        n_episodes = len(returns)
+        logger.info(f"\n📊 Tested {n_episodes} episodes\n")
+        
+        # Agent returns
+        logger.info("💰 Agent Returns (Real):")
+        for i in range(self.args.env_args['n_agents']):
+            mean_return = np.mean([x[i + self.args.n_agents] for x in returns])
+            logger.info(f"  Agent {i}: {mean_return:.2f}")
+        
+        # Social welfare - handle different return shapes
+        try:
+            sw_values = [x[self.args.n_agents:self.args.n_agents + 3] for x in returns]
+            if len(sw_values) > 0 and hasattr(sw_values[0], '__len__'):
+                sw_mean = np.mean(np.sum(sw_values, axis=1))
+            else:
+                sw_mean = np.mean(sw_values)
+        except:
+            sw_mean = 0.0
+        logger.info(f"\n🌐 Social Welfare: {sw_mean:.2f}")
+        
+        # Platform return
+        if self.args.v_mode is None:
+            platform_return = np.mean([x[-1] for x in returns])
+        else:
+            platform_return = np.mean([x[self.args.n_agents * 2] for x in returns])
+        logger.info(f"🏢 Platform Return: {platform_return:.2f}")
+        
+        # Budget usage statistics
+        logger.info("\n💵 BUDGET USAGE (Most Important):")
+        logger.info("-" * 80)
+        for i in range(self.args.env_args['n_agents']):
+            key = f"remain_budget_ratio{i}"
+            if key in stats:
+                remain_ratio = stats[key] / n_episodes
+                used_ratio = 1.0 - remain_ratio
+                logger.info(f"  Agent {i}:")
+                logger.info(f"    Used: {used_ratio*100:.2f}% | Remaining: {remain_ratio*100:.2f}%")
+                if used_ratio >= 0.95:
+                    logger.info(f"    ✅ Excellent! Budget almost fully utilized")
+                elif used_ratio >= 0.80:
+                    logger.info(f"    ✓ Good budget utilization")
+                elif used_ratio >= 0.50:
+                    logger.info(f"    ⚠️  Moderate utilization - could be better")
+                else:
+                    logger.info(f"    ❌ Poor utilization - most budget unused!")
+        
+        # Other statistics
+        logger.info("\n📈 Other Statistics:")
+        for k, v in stats.items():
+            if k not in ["n_episodes"] and "remain_budget_ratio" not in k:
+                if k != 'max_rewards':
+                    logger.info(f"  {k}: {v / n_episodes:.4f}")
+        
+        logger.info("\n" + "="*80 + "\n")

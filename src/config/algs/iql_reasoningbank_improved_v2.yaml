@@ -1,0 +1,45 @@
+# Improved IQL configuration for ReasoningBank environment with Enhanced Logging
+# 改进版IQL配置 - 增强日志记录
+
+# Epsilon greedy探索策略
+action_selector: "epsilon_greedy"
+epsilon_start: 1.0
+epsilon_finish: 0.05
+epsilon_anneal_time: 100000  # 从50000增加到100000 - 更长的探索时间
+
+runner: "episode_ali"
+
+buffer_size: 5000  # Replay buffer size
+
+# Target network更新频率调整
+target_update_interval: 500  # 从200增加到500 - 更稳定的学习
+
+# Q-Learning设置
+agent_output_type: "q"
+learner: "q_learner"
+double_q: True
+mixer:  # IQL不使用mixer
+
+name: "iql-reasoningbank-improved-v2"
+
+run_baseline: False
+
+# ========================================
+# 🔧 增强日志记录配置 (新增)
+# ========================================
+# 更频繁的日志记录，便于监控训练进度和收敛情况
+
+test_interval: 5000      # 每5000步用trajectory数据测试（快速监控训练进度）
+log_interval: 1000       # 每1000步记录一次统计 (原1000，保持)
+runner_log_interval: 1000  # 每1000步记录runner统计
+learner_log_interval: 500  # 每500步记录learner统计 (更频繁，原1000)
+
+# TensorBoard日志开启
+use_tensorboard: True    # 启用TensorBoard可视化
+
+# 更频繁的模型保存
+save_model: True
+save_model_interval: 10000  # 每10000步保存一次模型 (保持)
+
+# 测试episodes数量（仅用于独立测试时）
+test_nepisode: 5         # 每次测试运行5个episode

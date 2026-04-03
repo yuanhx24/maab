@@ -434,7 +434,7 @@ class AuctionGameAli(MultiAgentEnv):
                               unit["mean_value"]])
 
         if self.obs_last_win_rate:
-            agent_obs = np.append(unit["last_win_rate"])
+            agent_obs = np.append(agent_obs, unit["last_win_rate"])
 
         if self.debug:
             logging.debug("Obs Agent: {}".format(agent_id).center(60, "-"))

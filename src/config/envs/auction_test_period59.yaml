@@ -1,0 +1,56 @@
+# Test configuration for period-59 only
+# 专门用于快速测试 period-59 的配置
+
+env: auction_reasoningbank
+
+env_args:
+  # 数据路径
+  train_trajectories:
+    - '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data.csv'
+  test_trajectory: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'
+  test_traffic: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'  # 🔧 使用真实流量数据进行拍卖
+  advertiser_groups_path: '/home/yuanhx/storage/second/ReasoningBank/config/advertiser_groups_kk3.json'
+  
+  # 环境参数
+  limit: 48
+  n_agents: 3
+  n_actions: 21
+  
+  # 🎯 使用trajectory模式（快速测试，已修复预算扣减）
+  enable_real_auction: false
+  # n_slots: 3
+  # reserve_price: 0.01
+  # 🔧 改造：删除 action_mapping - 现在 auc_action 范围改为 [0~10]，不再需要
+  
+  # Budget相关参数
+  budget_ratio: 1
+  ratios: [1, 1, 1]
+  value_dist: 'trajectory'
+  
+  # 观察设置
+  obs_last_win_rate: False
+  obs_instead_of_state: True
+  
+  # Reward设置
+  reward_scale: True
+  reward_scale_rate: 5
+  reward_negative_scale: 0
+  
+  # 🎯 关键：只测试 period-59
+  test_period_index: 59
+  
+  # 其他设置
+  debug: False
+  seed: 0
+  coop: 0
+
+# 测试参数
+test_nepisode: 5  # 只测5个episode（都是period-59）
+test_interval: 10000
+log_interval: 1000
+runner_log_interval: 1000
+learner_log_interval: 1000
+
+t_max: 200000
+save_model: True
+save_model_interval: 10000

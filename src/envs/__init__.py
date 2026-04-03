@@ -2,6 +2,7 @@ from functools import partial
 from envs.multiagentenv import MultiAgentEnv
 from envs.auction_game.auction_game import AuctionGame
 from envs.auction_alibaba.auction_alibaba import AuctionGameAli
+from envs.auction_reasoningbank.auction_reasoningbank import AuctionReasoningBank
 import sys
 import os
 
@@ -13,3 +14,4 @@ def env_fn(env, **kwargs) -> MultiAgentEnv:
 REGISTRY = {}
 REGISTRY["auction"] = partial(env_fn, env=AuctionGame)
 REGISTRY["auction_ali"] = partial(env_fn, env=AuctionGameAli)
+REGISTRY["auction_reasoningbank"] = partial(env_fn, env=AuctionReasoningBank)

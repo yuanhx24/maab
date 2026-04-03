@@ -1,0 +1,48 @@
+# ReasoningBank auction environment configuration
+env: auction_reasoningbank
+
+env_args:
+  # Data paths
+  train_trajectories:
+    - '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data_extended_1.csv'
+    - '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data_extended_2.csv'
+    - '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data.csv'
+  test_trajectory: '/home/yuanhx/storage/second/ReasoningBank/data/traffic/period-59.csv'
+  advertiser_groups_path: '/home/yuanhx/storage/second/ReasoningBank/config/advertiser_groups_kk3.json'
+  
+  # Environment parameters
+  limit: 48  # 48 timesteps per episode
+  n_agents: 3  # 3 groups of advertisers
+  n_actions: 21  # [0, 0.05, 0.1, ..., 0.95, 1.0]
+  
+  # Budget相关参数（兼容性）
+  budget_ratio: 1  # 预算比例（ReasoningBank从数据中读取实际budget）
+  ratios: [1, 1, 1]  # 3组的预算比例
+  value_dist: 'trajectory'  # 数据分布类型（用于日志记录）
+  
+  # Observation settings
+  obs_last_win_rate: False
+  obs_instead_of_state: True
+  
+  # Reward settings
+  reward_scale: True
+  reward_scale_rate: 5
+  reward_negative_scale: 0
+  
+  # Other settings
+  debug: False
+  seed: 0
+  
+  # Cooperation temperature (0 = fully competitive)
+  coop: 0
+
+# Training settings
+test_nepisode: 5
+test_interval: 10000
+log_interval: 10000
+runner_log_interval: 10000
+learner_log_interval: 10000
+ep_log_interval: 100000
+t_max: 1000000
+save_model: True  # 启用模型保存
+save_model_interval: 100000  # 每10000步保存一次

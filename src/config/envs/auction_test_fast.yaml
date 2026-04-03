@@ -1,0 +1,52 @@
+# 纯测试配置 - 不加载训练数据
+# Fast test configuration - skip training data loading
+
+env: auction_reasoningbank
+
+env_args:
+  # ⚡ 只加载测试数据
+  train_trajectories: []  # 🔧 空列表 = 不加载训练数据！
+  test_trajectory: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'
+  advertiser_groups_path: '/home/yuanhx/storage/second/ReasoningBank/config/advertiser_groups_kk3.json'
+
+  # 环境参数
+  limit: 48
+  n_agents: 3
+  n_actions: 21
+
+  # Trajectory模式（快速）
+  enable_real_auction: false
+  # 🔧 改造：删除 action_mapping - 现在 auc_action 范围改为 [0~10]，不再需要
+
+  # Budget相关参数
+  budget_ratio: 1
+  ratios: [1, 1, 1]
+  value_dist: 'trajectory'
+
+  # 观察设置
+  obs_last_win_rate: false
+  obs_instead_of_state: true
+
+  # Reward设置
+  reward_scale: true
+  reward_scale_rate: 5
+  reward_negative_scale: 0
+
+  # 🎯 只测试period-59
+  test_period_index: 59
+
+  # 其他设置
+  debug: false
+  seed: 0
+  coop: 0
+
+# 测试参数
+test_nepisode: 5  # 测试5次取平均
+test_interval: 10000
+log_interval: 1000
+runner_log_interval: 1000
+learner_log_interval: 1000
+
+t_max: 200000
+save_model: false  # 测试时不保存模型
+save_model_interval: 10000

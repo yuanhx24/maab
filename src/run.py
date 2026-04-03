@@ -231,6 +231,7 @@ def run_sequential(args, logger):
                     learner.train_v(episode_sample, runner.t_env, episode)
 
         # Execute test runs once in a while
+        # 训练时用trajectory测试（快），独立测试脚本用real auction（准确）
         n_test_runs = max(1, args.test_nepisode // runner.batch_size)
         if (runner.t_env - last_test_T) / args.test_interval >= 1.0:
 
@@ -258,7 +259,7 @@ def run_sequential(args, logger):
 
         if (runner.t_env - last_log_T) >= args.log_interval:
             logger.log_stat("episode", episode, runner.t_env)
-            # logger.print_recent_stats()
+            logger.print_recent_stats()  # ✅ 启用详细统计输出
             last_log_T = runner.t_env
 
     runner.close_env()

@@ -191,7 +191,7 @@ def run_sequential(args, logger):
 
     # start training
     episode = 0
-    last_test_T = -args.test_interval - 1
+    last_test_T = 0  # 修改：从0开始，第一次测试在test_interval步后触发
     last_log_T = 0
     model_save_time = 0
 
@@ -199,6 +199,8 @@ def run_sequential(args, logger):
     last_time = start_time
 
     logger.console_logger.info("Beginning training for {} timesteps".format(args.t_max))
+    logger.console_logger.info("⚠️  Training-only mode: Tests are disabled during training")
+    logger.console_logger.info("💡 To test model: python test_model.py --checkpoint results/models/xxx/[step]")
 
     while runner.t_env <= args.t_max:
 
@@ -207,6 +209,7 @@ def run_sequential(args, logger):
         buffer.insert_episode_batch(episode_batch)
 
         if buffer.can_sample(args.batch_size):
+            logger.console_logger.info(f"📍 Buffer can sample! Starting learner.train()")
             episode_sample = buffer.sample(args.batch_size)
 
             # Truncate batch to only filled timesteps
@@ -217,6 +220,9 @@ def run_sequential(args, logger):
                 episode_sample.to(args.device)
 
             learner.train(episode_sample, runner.t_env, episode)
+            logger.console_logger.info(f"📍 learner.train() completed")
+        else:
+            logger.console_logger.info(f"📍 Buffer cannot sample yet ({buffer.episodes_in_buffer}/{args.batch_size})")
 
             if args.v_mode == 'rl':
                 for _ in range(args.v_freq - 1):
@@ -230,18 +236,18 @@ def run_sequential(args, logger):
                         episode_sample.to(args.device)
                     learner.train_v(episode_sample, runner.t_env, episode)
 
-        # Execute test runs once in a while
-        n_test_runs = max(1, args.test_nepisode // runner.batch_size)
-        if (runner.t_env - last_test_T) / args.test_interval >= 1.0:
-
+        # 📝 训练中的测试已禁用 - 使用独立的test_model.py进行测试
+        # 原因：测试使用真实拍卖，处理24M数据，非常耗时（每次测试>50分钟）
+        # 解决方案：训练专注于训练，测试使用独立脚本：
+        #   python test_model.py --checkpoint results/models/xxx/10000
+        
+        # 定期打印训练进度（不执行测试）
+        if (runner.t_env - last_test_T) >= args.test_interval:
             logger.console_logger.info("t_env: {} / {}".format(runner.t_env, args.t_max))
             logger.console_logger.info("Estimated time left: {}. Time passed: {}".format(
                 time_left(last_time, last_test_T, runner.t_env, args.t_max), time_str(time.time() - start_time)))
             last_time = time.time()
-
             last_test_T = runner.t_env
-            for _ in range(n_test_runs):
-                runner.run(test_mode=True)
 
         if args.save_model and (runner.t_env - model_save_time >= args.save_model_interval or model_save_time == 0):
             model_save_time = runner.t_env

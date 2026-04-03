@@ -1,0 +1,17 @@
+name: maab
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8
+  - pytorch>=1.8.0
+  - numpy
+  - pandas
+  - scikit-learn
+  - pyyaml
+  - pip
+  - pip:
+    - sacred
+    - absl-py
+    - tensorboard

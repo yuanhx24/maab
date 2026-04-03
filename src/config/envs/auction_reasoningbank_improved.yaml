@@ -1,0 +1,55 @@
+# Improved ReasoningBank auction environment configuration
+# 改进版配置 - 针对训练问题优化
+
+env: auction_reasoningbank
+
+env_args:
+  # 数据路径
+  train_trajectories:
+    - '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data.csv'
+  # 定期验证用训练数据的最后几个period（有state列，快速）
+  test_trajectory: '/home/yuanhx/storage/second/ReasoningBank/data/old/trajectory_data.csv'
+  # 独立测试脚本用period 59（real auction，准确）
+  test_traffic: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'
+  advertiser_groups_path: '/home/yuanhx/storage/second/ReasoningBank/config/advertiser_groups_kk3.json'
+  
+  # 真实拍卖配置（训练时禁用，仅在独立测试脚本中使用）
+  enable_real_auction: False  # 禁用真实拍卖，测试改用trajectory数据（快速）
+  n_slots: 3  # GSP拍卖位数
+  reserve_price: 0.01  # 保留价
+  
+  # 环境参数
+  limit: 48  # 48 timesteps per episode
+  n_agents: 3  # 3 groups of advertisers
+  n_actions: 21  # [0, 0.05, 0.1, ..., 0.95, 1.0]
+  
+  # Budget相关参数
+  budget_ratio: 1
+  ratios: [1, 1, 1]
+  value_dist: 'trajectory'
+  
+  # 观察设置
+  obs_last_win_rate: False
+  obs_instead_of_state: True
+  
+  # 🔧 改进1: Reward缩放调整 (核心改进)
+  reward_scale: True
+  reward_scale_rate: 5  # 从20改为5 - 增强reward信号4倍!
+  reward_negative_scale: 0
+  
+  # 其他设置
+  debug: False
+  seed: 0
+  coop: 0
+
+# 🔧 改进2: 训练超参数优化
+test_nepisode: 5
+test_interval: 10000
+log_interval: 1000
+runner_log_interval: 1000
+learner_log_interval: 1000
+ep_log_interval: 10000
+
+t_max: 500000  # 从150000增加到200000 - 更充分的训练
+save_model: True
+save_model_interval: 25000

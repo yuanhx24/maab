@@ -45,7 +45,14 @@ class Logger:
                 continue
             i += 1
             window = 5 if k != "epsilon" else 1
-            item = "{:.4f}".format(np.mean([x[1] for x in self.stats[k][-window:]]))
+            # Convert tensors to CPU/numpy before calculating mean
+            values = []
+            for x in self.stats[k][-window:]:
+                val = x[1]
+                if hasattr(val, 'cpu'):  # Check if it's a tensor
+                    val = val.cpu().item() if val.numel() == 1 else val.cpu().numpy()
+                values.append(val)
+            item = "{:.4f}".format(np.mean(values))
             log_str += "{:<25}{:>8}".format(k + ":", item)
             log_str += "\n" if i % 4 == 0 else "\t"
         self.console_logger.info(log_str)

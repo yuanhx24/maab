@@ -1,0 +1,45 @@
+# Real Auction Test Configuration for Period 59
+# Enable real GSP auction with traffic data
+
+env: auction_reasoningbank  # 指定环境类型
+
+env_args:
+  # Data paths
+  train_trajectories: []  # 不加载训练数据，只测试
+  test_trajectory: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'  # traffic数据（用于获取budget等信息）
+  test_traffic: '/home/yuanhx/storage/second/ReasoningBank/data/old/test_period_59.csv'  # 真实流量数据（用于拍卖）
+  advertiser_groups_path: '/home/yuanhx/storage/second/ReasoningBank/config/advertiser_groups_kk3.json'
+  
+  # Auction settings
+  enable_real_auction: true  # 启用真实拍卖！
+  n_slots: 3
+  reserve_price: 0.01
+  
+  # Agent settings
+  n_agents: 3
+  n_actions: 21
+  limit: 48  # 48 timesteps per period
+  
+  # Test settings  
+  test_period_index: 59  # 测试period 59
+  
+  # Observation settings
+  obs_last_win_rate: false
+  obs_instead_of_state: true
+  
+  # Reward settings
+  reward_scale: true
+  reward_scale_rate: 5
+  reward_negative_scale: 0
+  
+  # Other
+  debug: false
+  coop: 0
+  # 🔧 改造：删除 action_mapping - 现在 auc_action 范围改为 [0~10]，不再需要
+  budget_ratio: 1
+  ratios: [1, 1, 1]
+  value_dist: 'trajectory'
+
+# Test configuration
+test_nepisode: 5  # 测试5个episodes
+save_model: false  # 测试时不保存模型
